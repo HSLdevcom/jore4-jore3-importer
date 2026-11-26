@@ -261,14 +261,12 @@ import_infrastructure_wipe_database() {
   sleepf 2
 
   echo "Deleting all tables and data in jore4e2e, stopdb, and timetablesdb on $BASE_DB_CONNECTION_STRING"
-  for DATABASE in jore4e2e stopdb timetablesdb; do
+  for DATABASE in jore4main; do
     docker exec -i testdb psql "$BASE_DB_CONNECTION_STRING/$DATABASE" \
       -v ON_ERROR_STOP=1 -f - < "scripts/drop-tables.sql"
   done
-  docker exec -i testdb psql $BASE_DB_CONNECTION_STRING/stopdb < "scripts/drop-tiamat-views-sequences.sql";
-  docker exec -i testdb psql $BASE_DB_CONNECTION_STRING/jore4e2e < "scripts/drop-hasura-resources.sql";
-  docker exec -i testdb psql $BASE_DB_CONNECTION_STRING/timetablesdb < "scripts/drop-hasura-resources.sql";
   docker exec -i testdb psql $BASE_DB_CONNECTION_STRING/jore4main < "scripts/drop-hasura-resources.sql";
+  docker exec -i testdb psql $BASE_DB_CONNECTION_STRING/jore4main < "scripts/drop-tiamat-views-sequences.sql";
 
   sleepf 2
 
@@ -515,7 +513,7 @@ start_deps() {
   # jore4-mssqltestdb - The Jore 3 MSSQL database which contains the source data which is read by the importer
   # jore4-hasura - Hasura. We have to start Hasura because it ensures that db migrations are run to the Jore 4 database.
   # jore4-testdb - Jore 4 database. This is the destination database of the import process.
-  $DOCKER_COMPOSE_CMD up --build -d importer-jooq-database importer-test-database jore4-mssqltestdb jore4-hasura jore4-testdb jore4-mapmatchingdb jore4-mapmatching jore4-tiamat jore4-auth jore4-idp jore4-hastus jore4-timetablesapi jore4-ui
+  $DOCKER_COMPOSE_CMD up --build -d importer-jooq-database importer-test-database jore4-mssqltestdb jore4-hasura jore4-testdb jore4-mapmatchingdb jore4-mapmatching jore4-tiamat jore4-idp jore4-hastus jore4-auth #jore4-timetablesapi jore4-ui
 }
 
 stop() {
@@ -679,6 +677,11 @@ case $COMMAND in
 
   sleepf)
     sleepf "$2"
+    ;;
+
+  run)
+    shift
+    "$@"
     ;;
 
   *)

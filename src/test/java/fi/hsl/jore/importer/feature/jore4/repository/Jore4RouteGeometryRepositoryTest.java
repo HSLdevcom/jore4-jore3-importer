@@ -158,7 +158,7 @@ class Jore4RouteGeometryRepositoryTest {
                 repository.insert(List.of(geometryWithUnknownInfrastructureLink));
 
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .isEmpty();
             }

@@ -5,12 +5,7 @@ package fi.hsl.jore.jore4.jooq;
 
 
 import fi.hsl.jore.jore4.jooq.infrastructure_network.InfrastructureNetwork;
-import fi.hsl.jore.jore4.jooq.internal_service_pattern.InternalServicePattern;
-import fi.hsl.jore.jore4.jooq.journey_pattern.JourneyPattern;
-import fi.hsl.jore.jore4.jooq.reusable_components.ReusableComponents;
-import fi.hsl.jore.jore4.jooq.route.Route;
-import fi.hsl.jore.jore4.jooq.service_pattern.ServicePattern;
-import fi.hsl.jore.jore4.jooq.timing_pattern.TimingPattern;
+import fi.hsl.jore.jore4.jooq.network.Network;
 
 import java.util.Arrays;
 import java.util.List;
@@ -40,39 +35,10 @@ public class DefaultCatalog extends CatalogImpl {
     public final InfrastructureNetwork INFRASTRUCTURE_NETWORK = InfrastructureNetwork.INFRASTRUCTURE_NETWORK;
 
     /**
-     * The schema <code>internal_service_pattern</code>.
+     * Network module adapted from transmodel
+     * https://www.transmodel-cen.eu/model/index.htm
      */
-    public final InternalServicePattern INTERNAL_SERVICE_PATTERN = InternalServicePattern.INTERNAL_SERVICE_PATTERN;
-
-    /**
-     * The journey pattern model adapted from Transmodel:
-     * https://www.transmodel-cen.eu/model/index.htm?goto=2:3:1:799
-     */
-    public final JourneyPattern JOURNEY_PATTERN = JourneyPattern.JOURNEY_PATTERN;
-
-    /**
-     * The reusable components model adapted from Transmodel:
-     * https://www.transmodel-cen.eu/model/index.htm?goto=1:6:260
-     */
-    public final ReusableComponents REUSABLE_COMPONENTS = ReusableComponents.REUSABLE_COMPONENTS;
-
-    /**
-     * The route model adapted from Transmodel:
-     * https://www.transmodel-cen.eu/model/index.htm?goto=2:1:3:475
-     */
-    public final Route ROUTE = Route.ROUTE;
-
-    /**
-     * The service pattern model adapted from Transmodel:
-     * https://www.transmodel-cen.eu/model/index.htm?goto=2:3:4:840
-     */
-    public final ServicePattern SERVICE_PATTERN = ServicePattern.SERVICE_PATTERN;
-
-    /**
-     * The timing pattern model adapted from Transmodel:
-     * https://www.transmodel-cen.eu/model/index.htm?goto=2:3:2:703 
-     */
-    public final TimingPattern TIMING_PATTERN = TimingPattern.TIMING_PATTERN;
+    public final Network NETWORK = Network.NETWORK;
 
     /**
      * No further instances allowed
@@ -85,12 +51,7 @@ public class DefaultCatalog extends CatalogImpl {
     public final List<Schema> getSchemas() {
         return Arrays.asList(
             InfrastructureNetwork.INFRASTRUCTURE_NETWORK,
-            InternalServicePattern.INTERNAL_SERVICE_PATTERN,
-            JourneyPattern.JOURNEY_PATTERN,
-            ReusableComponents.REUSABLE_COMPONENTS,
-            Route.ROUTE,
-            ServicePattern.SERVICE_PATTERN,
-            TimingPattern.TIMING_PATTERN
+            Network.NETWORK
         );
     }
 

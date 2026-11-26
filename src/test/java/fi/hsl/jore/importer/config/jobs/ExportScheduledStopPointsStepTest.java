@@ -1,7 +1,7 @@
 package fi.hsl.jore.importer.config.jobs;
 
 import static fi.hsl.jore.importer.feature.jore4.entity.Jore4ScheduledStopPointDirection.FORWARD;
-import static fi.hsl.jore.jore4.jooq.service_pattern.Tables.VEHICLE_MODE_ON_SCHEDULED_STOP_POINT;
+import static fi.hsl.jore.jore4.jooq.network.Tables.VEHICLE_MODE_ON_SCHEDULED_STOP_POINT;
 import static org.assertj.db.api.Assertions.assertThat;
 
 import fi.hsl.jore.importer.BatchIntegrationTest;
