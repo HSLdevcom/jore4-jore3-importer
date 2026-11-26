@@ -279,7 +279,7 @@ class Jore4ScheduledStopPointRepositoryTest {
         void shouldSaveScheduledStopPointOnTramLink() {
             repository.insert(List.of(INPUT));
 
-            assertThat(connection.table("service_pattern.scheduled_stop_point").build())
+            assertThat(connection.table("network.scheduled_stop_point").build())
                     .hasNumberOfRows(1)
                     .row()
                     .value(SCHEDULED_STOP_POINT.LOCATED_ON_INFRASTRUCTURE_LINK_ID.getName())
@@ -292,7 +292,7 @@ class Jore4ScheduledStopPointRepositoryTest {
             repository.insert(List.of(INPUT));
 
             assertThat(connection
-                            .table("service_pattern.vehicle_mode_on_scheduled_stop_point")
+                            .table("network.vehicle_mode_on_scheduled_stop_point")
                             .build())
                     .hasNumberOfRows(1)
                     .row()
