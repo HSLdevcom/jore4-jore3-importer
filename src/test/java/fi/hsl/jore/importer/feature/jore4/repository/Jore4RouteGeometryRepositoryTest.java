@@ -6,6 +6,7 @@ import static org.assertj.db.api.Assertions.assertThat;
 import fi.hsl.jore.importer.IntTest;
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteGeometry;
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteInfrastructureLink;
+import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -83,7 +84,7 @@ class Jore4RouteGeometryRepositoryTest {
                         INFRASTRUCTURE_LINK_EXT_ID,
                         INFRASTRUCTURE_LINK_SEQUENCE,
                         INFRASTRUCTURE_LINK_IS_TRAVERSAL_FORWARDS));
-                input = Jore4RouteGeometry.of(ROUTE_ID, infrastructureLinks);
+                input = Jore4RouteGeometry.of(ROUTE_ID, infrastructureLinks, VehicleMode.BUS);
             }
 
             @Test
@@ -145,6 +146,20 @@ class Jore4RouteGeometryRepositoryTest {
             }
 
             @Test
+            @DisplayName("Should skip an infrastructure link that doesn't allow the vehicle mode of the route")
+            void shouldSkipInfrastructureLinkThatDoesNotAllowVehicleModeOfRoute() {
+                final Jore4RouteGeometry tramGeometryOnBusLink =
+                        Jore4RouteGeometry.of(ROUTE_ID, input.infrastructureLinks(), VehicleMode.TRAM);
+
+                repository.insert(List.of(tramGeometryOnBusLink));
+
+                assertThat(connection
+                                .table("network.infrastructure_link_along_route")
+                                .build())
+                        .isEmpty();
+            }
+
+            @Test
             @DisplayName("Should skip an infrastructure link that cannot be found")
             void shouldSkipInfrastructureLinkThatCannotBeFound() {
                 final Jore4RouteGeometry geometryWithUnknownInfrastructureLink = Jore4RouteGeometry.of(
@@ -153,7 +168,8 @@ class Jore4RouteGeometryRepositoryTest {
                                 INFRASTRUCTURE_LINK_SOURCE,
                                 "unknown-external-link-id",
                                 INFRASTRUCTURE_LINK_SEQUENCE,
-                                INFRASTRUCTURE_LINK_IS_TRAVERSAL_FORWARDS)));
+                                INFRASTRUCTURE_LINK_IS_TRAVERSAL_FORWARDS)),
+                        VehicleMode.BUS);
 
                 repository.insert(List.of(geometryWithUnknownInfrastructureLink));
 

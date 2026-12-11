@@ -50,8 +50,8 @@ public enum VehicleMode {
     }
 
     /**
-     * Returns the generic Jore 4 vehicle submode whose infrastructure links are used for scheduled stop points
-     * of this vehicle mode. {@link #UNKNOWN} returns an empty optional and is treated as unresolvable.
+     * Returns the generic Jore 4 vehicle submode whose infrastructure links are used for routes and scheduled stop
+     * points of this vehicle mode. {@link #UNKNOWN} returns an empty optional and is treated as unresolvable.
      */
     public Optional<String> vehicleSubmode() {
         return switch (this) {

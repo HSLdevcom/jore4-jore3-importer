@@ -22,13 +22,13 @@ public class MapMatchingService implements IMapMatchingService {
     private static final String ERROR_RESPONSE_PROPERTY = "\"message\":";
     private static final String RESPONSE_CODE_OK = "Ok";
 
-    private final String mapMatchingApiUrl;
+    private final String mapMatchingApiBaseUrl;
     private final ObjectMapper objectMapper;
     private final RestTemplate restTemplate;
 
     public MapMatchingService(
             final String mapMatchingApiBaseUrl, final ObjectMapper objectMapper, final RestTemplate restTemplate) {
-        this.mapMatchingApiUrl = MapMatchingApiUrlFactory.buildMapMatchingApiUrl(mapMatchingApiBaseUrl);
+        this.mapMatchingApiBaseUrl = mapMatchingApiBaseUrl;
         this.objectMapper = objectMapper;
         this.restTemplate = restTemplate;
     }
@@ -36,9 +36,14 @@ public class MapMatchingService implements IMapMatchingService {
     @Override
     public MapMatchingSuccessResponseDTO sendMapMatchingRequest(
             final ImporterRouteGeometry routeGeometry, final List<ImporterRoutePoint> routePoints) {
-        LOGGER.debug("Sending map matching request for the route direction: {}", routeGeometry.routeDirectionId());
+        LOGGER.debug(
+                "Sending map matching request for the route direction: {} (vehicle mode: {})",
+                routeGeometry.routeDirectionId(),
+                routeGeometry.vehicleMode().getValue());
 
         try {
+            final String mapMatchingApiUrl =
+                    MapMatchingApiUrlFactory.buildMapMatchingApiUrl(mapMatchingApiBaseUrl, routeGeometry.vehicleMode());
             final MapMatchingRequestDTO request =
                     MapMatchingRequestBuilder.createMapMatchingRequest(routeGeometry, routePoints);
             final ResponseEntity<String> httpResponse =

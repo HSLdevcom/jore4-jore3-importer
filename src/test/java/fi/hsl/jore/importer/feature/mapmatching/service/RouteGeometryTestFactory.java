@@ -1,6 +1,7 @@
 package fi.hsl.jore.importer.feature.mapmatching.service;
 
 import fi.hsl.jore.importer.feature.infrastructure.node.dto.NodeType;
+import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import fi.hsl.jore.importer.feature.network.route_point.dto.ImporterRouteGeometry;
 import fi.hsl.jore.importer.feature.network.route_point.dto.ImporterRoutePoint;
 import fi.hsl.jore.importer.util.GeometryUtil;
@@ -47,7 +48,8 @@ public class RouteGeometryTestFactory {
         final LineString routeLineString =
                 new LineString(coordinates, GeometryUtil.factoryForSrid(GeometryUtil.SRID_WGS84));
 
-        return ImporterRouteGeometry.from(routeLineString, ROUTE_DIRECTION_ID, ROUTE_DIRECTION_EXT_ID, ROUTE_JORE4_ID);
+        return ImporterRouteGeometry.from(
+                routeLineString, ROUTE_DIRECTION_ID, ROUTE_DIRECTION_EXT_ID, ROUTE_JORE4_ID, VehicleMode.BUS);
     }
 
     public static List<ImporterRoutePoint> createRoutePoints() {

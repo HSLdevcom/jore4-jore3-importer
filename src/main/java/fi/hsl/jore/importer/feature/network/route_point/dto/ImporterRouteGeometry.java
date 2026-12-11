@@ -1,5 +1,6 @@
 package fi.hsl.jore.importer.feature.network.route_point.dto;
 
+import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import java.util.UUID;
 import org.immutables.value.Value;
 import org.locationtech.jts.geom.LineString;
@@ -19,16 +20,21 @@ public interface ImporterRouteGeometry {
 
     UUID routeJore4Id();
 
+    /** The vehicle mode of the route, derived from the network type of its line. */
+    VehicleMode vehicleMode();
+
     static ImporterRouteGeometry from(
             final LineString geometry,
             final UUID routeDirectionId,
             final String routeDirectionExtId,
-            final UUID routeJore4Id) {
+            final UUID routeJore4Id,
+            final VehicleMode vehicleMode) {
         return ImmutableImporterRouteGeometry.builder()
                 .geometry(geometry)
                 .routeDirectionId(routeDirectionId)
                 .routeDirectionExtId(routeDirectionExtId)
                 .routeJore4Id(routeJore4Id)
+                .vehicleMode(vehicleMode)
                 .build();
     }
 }

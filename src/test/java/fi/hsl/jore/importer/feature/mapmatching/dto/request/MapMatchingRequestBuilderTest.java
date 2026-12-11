@@ -3,6 +3,7 @@ package fi.hsl.jore.importer.feature.mapmatching.dto.request;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fi.hsl.jore.importer.feature.infrastructure.node.dto.NodeType;
+import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import fi.hsl.jore.importer.feature.network.route_point.dto.ImporterRouteGeometry;
 import fi.hsl.jore.importer.feature.network.route_point.dto.ImporterRoutePoint;
 import fi.hsl.jore.importer.util.GeometryUtil;
@@ -55,7 +56,7 @@ public class MapMatchingRequestBuilderTest {
                     new LineString(coordinates, GeometryUtil.factoryForSrid(GeometryUtil.SRID_WGS84));
 
             routeGeometryInput = ImporterRouteGeometry.from(
-                    routeLineString, ROUTE_DIRECTION_ID, ROUTE_DIRECTION_EXT_ID, ROUTE_JORE4_ID);
+                    routeLineString, ROUTE_DIRECTION_ID, ROUTE_DIRECTION_EXT_ID, ROUTE_JORE4_ID, VehicleMode.BUS);
         }
 
         @Test
