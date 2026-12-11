@@ -7,7 +7,10 @@
 -- ("testing, not used") are also filtered out, because they are not real lines
 -- and can cause the mentioned constraint violations.
 
--- Currently, only bus and ferry lines are exported to Jore4.
+-- Lines of all known network types (road, tram_track, metro_track, railway and
+-- waterway) are exported to Jore4. The network type is mapped to the primary
+-- vehicle mode of the line. Lines with an unknown network type are skipped,
+-- because they cannot be bound to any vehicle mode.
 
 -- In the Jore3 data model, the line itself (the `network_lines` table in the
 -- internal database of jore3-importer) has no validity period. Instead, the
@@ -230,6 +233,6 @@ FROM line_header_clusters_with_end_date_mod cluster
 JOIN network.network_lines l USING (network_line_id)
 JOIN network.network_line_headers lh ON lh.network_line_header_id = cluster.last_network_line_header_id
 WHERE
-    l.infrastructure_network_type IN ('road', 'waterway')
+    l.infrastructure_network_type <> 'unknown'
     AND l.network_line_legacy_hsl_municipality_code NOT IN ('LEGACY_NOT_USED', 'TESTING_NOT_USED')
 ORDER BY line_number ASC, line_header_cluster_date_range DESC;

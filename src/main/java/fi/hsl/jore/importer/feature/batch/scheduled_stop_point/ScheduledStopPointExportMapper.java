@@ -6,6 +6,7 @@ import fi.hsl.jore.importer.config.jooq.converter.geometry.GeometryConverter;
 import fi.hsl.jore.importer.feature.common.converter.IJsonbConverter;
 import fi.hsl.jore.importer.feature.common.dto.field.MultilingualString;
 import fi.hsl.jore.importer.feature.common.dto.field.generated.ExternalId;
+import fi.hsl.jore.importer.feature.infrastructure.network_type.dto.NetworkType;
 import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import fi.hsl.jore.importer.feature.network.scheduled_stop_point.dto.ImporterScheduledStopPoint;
 import jakarta.annotation.Nullable;
@@ -62,7 +63,16 @@ public class ScheduledStopPointExportMapper implements RowMapper<ImporterSchedul
                 jsonConverter.fromJson(resultSet.getString("name"), MultilingualString.class),
                 getOptionalString(resultSet, "short_id"),
                 getOptionalString(resultSet, "timing_place_label"),
-                VehicleMode.valueOf(resultSet.getString("vehicle_mode").toUpperCase(Locale.ROOT)));
+                VehicleMode.valueOf(resultSet.getString("vehicle_mode").toUpperCase(Locale.ROOT)),
+                csvToValues(resultSet.getString("network_types")).stream()
+                        .filter(StringUtils::isNotBlank)
+                        .map(networkType -> VehicleMode.of(NetworkType.of(networkType.trim())))
+                        .filter(vehicleMode -> vehicleMode != VehicleMode.UNKNOWN)
+                        .distinct()
+                        .toList(),
+                getOptionalString(resultSet, "representative_external_id")
+                        .filter(StringUtils::isNotBlank)
+                        .map(externalId -> ExternalId.of(externalId.trim())));
     }
 
     private static List<String> csvToValues(final String csvString) {

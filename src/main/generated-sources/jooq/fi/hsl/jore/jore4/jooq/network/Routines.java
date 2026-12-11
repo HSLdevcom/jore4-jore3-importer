@@ -26,6 +26,8 @@ import fi.hsl.jore.jore4.jooq.network.tables.GetDistancesBetweenStopPointsInJour
 import fi.hsl.jore.jore4.jooq.network.tables.GetDistancesBetweenStopPointsInJourneyPatterns;
 import fi.hsl.jore.jore4.jooq.network.tables.MaximumPriorityValiditySpans;
 import fi.hsl.jore.jore4.jooq.network.tables.NewScheduledStopPointIfIdGiven;
+import fi.hsl.jore.jore4.jooq.network.tables.SearchForLines;
+import fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -1121,6 +1123,128 @@ public class Routines {
             newValidityEnd,
             newPriority,
             newVehicleMode
+        );
+    }
+
+    /**
+     * Call <code>network.search_for_lines</code>.
+     */
+    public static Result<Record> searchForLines(
+          Configuration configuration
+        , String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+    ) {
+        return configuration.dsl().selectFrom(fi.hsl.jore.jore4.jooq.network.tables.SearchForLines.SEARCH_FOR_LINES.call(
+              query
+            , observationdate
+            , priorities
+            , transportationmodes
+            , typesoflines
+        )).fetch();
+    }
+
+    /**
+     * Get <code>network.search_for_lines</code> as a table.
+     */
+    public static SearchForLines searchForLines(
+          String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForLines.SEARCH_FOR_LINES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines
+        );
+    }
+
+    /**
+     * Get <code>network.search_for_lines</code> as a table.
+     */
+    public static SearchForLines searchForLines(
+          Field<String> query
+        , Field<LocalDate> observationdate
+        , Field<Integer[]> priorities
+        , Field<String[]> transportationmodes
+        , Field<String[]> typesoflines
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForLines.SEARCH_FOR_LINES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines
+        );
+    }
+
+    /**
+     * Call <code>network.search_for_routes</code>.
+     */
+    public static Result<Record> searchForRoutes(
+          Configuration configuration
+        , String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+        , UUID[] onlineids
+    ) {
+        return configuration.dsl().selectFrom(fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes.SEARCH_FOR_ROUTES.call(
+              query
+            , observationdate
+            , priorities
+            , transportationmodes
+            , typesoflines
+            , onlineids
+        )).fetch();
+    }
+
+    /**
+     * Get <code>network.search_for_routes</code> as a table.
+     */
+    public static SearchForRoutes searchForRoutes(
+          String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+        , UUID[] onlineids
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes.SEARCH_FOR_ROUTES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines,
+            onlineids
+        );
+    }
+
+    /**
+     * Get <code>network.search_for_routes</code> as a table.
+     */
+    public static SearchForRoutes searchForRoutes(
+          Field<String> query
+        , Field<LocalDate> observationdate
+        , Field<Integer[]> priorities
+        , Field<String[]> transportationmodes
+        , Field<String[]> typesoflines
+        , Field<UUID[]> onlineids
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes.SEARCH_FOR_ROUTES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines,
+            onlineids
         );
     }
 }

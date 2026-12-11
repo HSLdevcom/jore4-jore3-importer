@@ -18,15 +18,19 @@ import fi.hsl.jore.jore4.jooq.network.tables.JourneyPattern;
 import fi.hsl.jore.jore4.jooq.network.tables.LegacyHslMunicipalityCode;
 import fi.hsl.jore.jore4.jooq.network.tables.Line;
 import fi.hsl.jore.jore4.jooq.network.tables.LineChangeHistory;
+import fi.hsl.jore.jore4.jooq.network.tables.LineSearch;
 import fi.hsl.jore.jore4.jooq.network.tables.MaximumPriorityValiditySpans;
 import fi.hsl.jore.jore4.jooq.network.tables.NewScheduledStopPointIfIdGiven;
 import fi.hsl.jore.jore4.jooq.network.tables.PointType;
 import fi.hsl.jore.jore4.jooq.network.tables.Route;
 import fi.hsl.jore.jore4.jooq.network.tables.RouteDirection;
+import fi.hsl.jore.jore4.jooq.network.tables.RouteSearch;
 import fi.hsl.jore.jore4.jooq.network.tables.ScheduledStopPoint;
 import fi.hsl.jore.jore4.jooq.network.tables.ScheduledStopPointInJourneyPattern;
 import fi.hsl.jore.jore4.jooq.network.tables.ScheduledStopPointInvariant;
 import fi.hsl.jore.jore4.jooq.network.tables.ScheduledStopPointsWithInfraLinkData;
+import fi.hsl.jore.jore4.jooq.network.tables.SearchForLines;
+import fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes;
 import fi.hsl.jore.jore4.jooq.network.tables.TimingPlace;
 import fi.hsl.jore.jore4.jooq.network.tables.TransportTarget;
 import fi.hsl.jore.jore4.jooq.network.tables.TypeOfLine;
@@ -642,6 +646,11 @@ public class Tables {
     public static final LineChangeHistory LINE_CHANGE_HISTORY = LineChangeHistory.LINE_CHANGE_HISTORY;
 
     /**
+     * The table <code>network.line_search</code>.
+     */
+    public static final LineSearch LINE_SEARCH = LineSearch.LINE_SEARCH;
+
+    /**
      * Find the validity time spans of highest priority in the given time span
      * for entities of the given type (routes or
      *     scheduled stop points), which are related to routes with any of the
@@ -948,6 +957,11 @@ public class Tables {
     public static final RouteDirection ROUTE_DIRECTION = RouteDirection.ROUTE_DIRECTION;
 
     /**
+     * The table <code>network.route_search</code>.
+     */
+    public static final RouteSearch ROUTE_SEARCH = RouteSearch.ROUTE_SEARCH;
+
+    /**
      * The scheduled stop points:
      * https://www.transmodel-cen.eu/model/index.htm?goto=2:3:4:845 .
      * Colloquially known as stops from the perspective of timetable planning.
@@ -972,6 +986,138 @@ public class Tables {
      * vehicle_mode.
      */
     public static final ScheduledStopPointsWithInfraLinkData SCHEDULED_STOP_POINTS_WITH_INFRA_LINK_DATA = ScheduledStopPointsWithInfraLinkData.SCHEDULED_STOP_POINTS_WITH_INFRA_LINK_DATA;
+
+    /**
+     * The table <code>network.search_for_lines</code>.
+     */
+    public static final SearchForLines SEARCH_FOR_LINES = SearchForLines.SEARCH_FOR_LINES;
+
+    /**
+     * Call <code>network.search_for_lines</code>.
+     */
+    public static Result<Record> SEARCH_FOR_LINES(
+          Configuration configuration
+        , String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+    ) {
+        return configuration.dsl().selectFrom(fi.hsl.jore.jore4.jooq.network.tables.SearchForLines.SEARCH_FOR_LINES.call(
+              query
+            , observationdate
+            , priorities
+            , transportationmodes
+            , typesoflines
+        )).fetch();
+    }
+
+    /**
+     * Get <code>network.search_for_lines</code> as a table.
+     */
+    public static SearchForLines SEARCH_FOR_LINES(
+          String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForLines.SEARCH_FOR_LINES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines
+        );
+    }
+
+    /**
+     * Get <code>network.search_for_lines</code> as a table.
+     */
+    public static SearchForLines SEARCH_FOR_LINES(
+          Field<String> query
+        , Field<LocalDate> observationdate
+        , Field<Integer[]> priorities
+        , Field<String[]> transportationmodes
+        , Field<String[]> typesoflines
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForLines.SEARCH_FOR_LINES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines
+        );
+    }
+
+    /**
+     * The table <code>network.search_for_routes</code>.
+     */
+    public static final SearchForRoutes SEARCH_FOR_ROUTES = SearchForRoutes.SEARCH_FOR_ROUTES;
+
+    /**
+     * Call <code>network.search_for_routes</code>.
+     */
+    public static Result<Record> SEARCH_FOR_ROUTES(
+          Configuration configuration
+        , String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+        , UUID[] onlineids
+    ) {
+        return configuration.dsl().selectFrom(fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes.SEARCH_FOR_ROUTES.call(
+              query
+            , observationdate
+            , priorities
+            , transportationmodes
+            , typesoflines
+            , onlineids
+        )).fetch();
+    }
+
+    /**
+     * Get <code>network.search_for_routes</code> as a table.
+     */
+    public static SearchForRoutes SEARCH_FOR_ROUTES(
+          String query
+        , LocalDate observationdate
+        , Integer[] priorities
+        , String[] transportationmodes
+        , String[] typesoflines
+        , UUID[] onlineids
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes.SEARCH_FOR_ROUTES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines,
+            onlineids
+        );
+    }
+
+    /**
+     * Get <code>network.search_for_routes</code> as a table.
+     */
+    public static SearchForRoutes SEARCH_FOR_ROUTES(
+          Field<String> query
+        , Field<LocalDate> observationdate
+        , Field<Integer[]> priorities
+        , Field<String[]> transportationmodes
+        , Field<String[]> typesoflines
+        , Field<UUID[]> onlineids
+    ) {
+        return fi.hsl.jore.jore4.jooq.network.tables.SearchForRoutes.SEARCH_FOR_ROUTES.call(
+            query,
+            observationdate,
+            priorities,
+            transportationmodes,
+            typesoflines,
+            onlineids
+        );
+    }
 
     /**
      * A set of SCHEDULED STOP POINTs against which the timing information
