@@ -8,6 +8,9 @@ services:
 
   jore4-auth:
     # Manually overwrite the https return address for auth so that it works when running without a proxy locally
+    depends_on:
+      jore4-testdb:
+        condition: service_healthy
     environment:
       LOGINPAGE_URL: "http://localhost:3300"
       LOGOUTPAGE_URL: "http://localhost:3300"
@@ -57,6 +60,10 @@ services:
   jore4-tiamat:
     # Pin tiamat to a compatible version.
     #image: "hsldevcom/jore4-tiamat:main--20250317-1136ff34a5b6030b0e9c85b0373f5ddc02946267"
+    #image: jore4-tiamat:local
+    image: "crjore4prod001.azurecr.io/jore4-tiamat:use-main-database-2026-12-14-8798f2b56ab877d017c7b0d842f2bcd1b4519b6d"
+    environment:
+      - TIAMAT_DB_MAIN_DATABASE=jore4main
     depends_on:
       jore4-testdb:
         condition: service_healthy
@@ -64,6 +71,8 @@ services:
   jore4-hasura:
     # pin compatible version of jore4 data model
     #image: "hsldevcom/jore4-hasura:hsl-main--20250317-60eaf1217447890591ca3bbe262c96f2cc68ba57"
+    #image: jore4-hsl-hasura:local-main
+    image: "crjore4prod001.azurecr.io/jore4-hsl-hasura:main-metadata-2026-12-15-9e31bb2214350a1e3636a2d7537dbcba5e090e4f"
     depends_on:
       jore4-testdb:
         condition: service_healthy

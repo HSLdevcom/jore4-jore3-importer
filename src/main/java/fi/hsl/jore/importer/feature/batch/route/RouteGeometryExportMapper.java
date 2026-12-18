@@ -1,6 +1,8 @@
 package fi.hsl.jore.importer.feature.batch.route;
 
 import fi.hsl.jore.importer.config.jooq.converter.geometry.LineStringConverter;
+import fi.hsl.jore.importer.feature.infrastructure.network_type.dto.NetworkType;
+import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import fi.hsl.jore.importer.feature.network.route_point.dto.ImporterRouteGeometry;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -26,6 +28,7 @@ public class RouteGeometryExportMapper implements RowMapper<ImporterRouteGeometr
                 routeGeometry,
                 UUID.fromString(resultSet.getString("route_direction_id")),
                 resultSet.getString("route_direction_ext_id"),
-                UUID.fromString(resultSet.getString("route_jore4_id")));
+                UUID.fromString(resultSet.getString("route_jore4_id")),
+                VehicleMode.of(NetworkType.of(resultSet.getString("network_type"))));
     }
 }

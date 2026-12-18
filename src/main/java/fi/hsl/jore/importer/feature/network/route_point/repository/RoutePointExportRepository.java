@@ -1,12 +1,15 @@
 package fi.hsl.jore.importer.feature.network.route_point.repository;
 
 import static fi.hsl.jore.importer.jooq.infrastructure_network.tables.InfrastructureNodes.INFRASTRUCTURE_NODES;
+import static fi.hsl.jore.importer.jooq.network.tables.NetworkLines.NETWORK_LINES;
 import static fi.hsl.jore.importer.jooq.network.tables.NetworkRouteDirections.NETWORK_ROUTE_DIRECTIONS;
 import static fi.hsl.jore.importer.jooq.network.tables.NetworkRoutePoints.NETWORK_ROUTE_POINTS;
 import static fi.hsl.jore.importer.jooq.network.tables.NetworkRouteStopPoints.NETWORK_ROUTE_STOP_POINTS;
+import static fi.hsl.jore.importer.jooq.network.tables.NetworkRoutes.NETWORK_ROUTES;
 import static fi.hsl.jore.importer.jooq.network.tables.ScheduledStopPoints.SCHEDULED_STOP_POINTS;
 import static org.jooq.impl.DSL.length;
 
+import fi.hsl.jore.importer.feature.infrastructure.network_type.dto.NetworkType;
 import fi.hsl.jore.importer.feature.infrastructure.node.dto.NodeType;
 import fi.hsl.jore.importer.feature.network.route_point.dto.ImporterRoutePoint;
 import fi.hsl.jore.importer.jooq.infrastructure_network.tables.InfrastructureNodes;
@@ -50,6 +53,10 @@ public class RoutePointExportRepository implements IRoutePointExportRepository {
                         IN.INFRASTRUCTURE_NODE_PROJECTED_LOCATION,
                         IN.INFRASTRUCTURE_NODE_TYPE)
                 .from(NRD)
+                .join(NETWORK_ROUTES)
+                .on(NETWORK_ROUTES.NETWORK_ROUTE_ID.eq(NRD.NETWORK_ROUTE_ID))
+                .join(NETWORK_LINES)
+                .on(NETWORK_LINES.NETWORK_LINE_ID.eq(NETWORK_ROUTES.NETWORK_LINE_ID))
                 .join(NRP)
                 .on(NRP.NETWORK_ROUTE_DIRECTION_ID.eq(NRD.NETWORK_ROUTE_DIRECTION_ID))
                 .leftJoin(NETWORK_ROUTE_STOP_POINTS)
@@ -71,9 +78,13 @@ public class RoutePointExportRepository implements IRoutePointExportRepository {
                 NRD.NETWORK_ROUTE_JORE4_ID.isNotNull(),
                 IN.INFRASTRUCTURE_NODE_TYPE
                         .eq(NodeType.STOP.value())
+                        .and(length(SSP.SCHEDULED_STOP_POINT_SHORT_ID).gt(4))
+                        // Bus stops must have an ELY number (national id). Stops of other vehicle modes (e.g.
+                        // metro and train stations) typically don't have one, but they are still needed for map
+                        // matching the route.
                         .and(SSP.SCHEDULED_STOP_POINT_ELY_NUMBER
                                 .isNotNull()
-                                .and(length(SSP.SCHEDULED_STOP_POINT_SHORT_ID).gt(4)))
+                                .or(NETWORK_LINES.INFRASTRUCTURE_NETWORK_TYPE.notEqual(NetworkType.ROAD.label())))
                         .or(IN.INFRASTRUCTURE_NODE_TYPE.notEqual(NodeType.STOP.value())));
     }
 

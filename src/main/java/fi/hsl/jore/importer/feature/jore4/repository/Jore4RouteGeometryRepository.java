@@ -1,10 +1,12 @@
 package fi.hsl.jore.importer.feature.jore4.repository;
 
 import static fi.hsl.jore.jore4.jooq.infrastructure_network.Tables.INFRASTRUCTURE_LINK;
-import static fi.hsl.jore.jore4.jooq.route.Tables.INFRASTRUCTURE_LINK_ALONG_ROUTE;
+import static fi.hsl.jore.jore4.jooq.infrastructure_network.Tables.VEHICLE_SUBMODE_ON_INFRASTRUCTURE_LINK;
+import static fi.hsl.jore.jore4.jooq.network.Tables.INFRASTRUCTURE_LINK_ALONG_ROUTE;
 
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteGeometry;
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteInfrastructureLink;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.BatchBindStep;
 import org.jooq.DSLContext;
@@ -36,20 +38,36 @@ public class Jore4RouteGeometryRepository implements IJore4RouteGeometryReposito
                 .values((UUID) null, null, null, null));
 
         for (final Jore4RouteGeometry routeGeometry : routeGeometries) {
+            final Optional<String> vehicleSubmode = routeGeometry.vehicleMode().vehicleSubmode();
+            if (vehicleSubmode.isEmpty()) {
+                LOGGER.error(
+                        "Skipping route geometry because its vehicle mode is not supported: routeId={}, vehicleMode={}",
+                        routeGeometry.routeId(),
+                        routeGeometry.vehicleMode().getValue());
+                continue;
+            }
+
             for (final Jore4RouteInfrastructureLink infrastructureLink : routeGeometry.infrastructureLinks()) {
+                // Only infrastructure links that allow the vehicle mode of the route are accepted, so that
+                // e.g. a tram route is never bound to a bus-only road link.
                 final UUID infrastructureLinkId = db.select(INFRASTRUCTURE_LINK.INFRASTRUCTURE_LINK_ID)
                         .from(INFRASTRUCTURE_LINK)
+                        .join(VEHICLE_SUBMODE_ON_INFRASTRUCTURE_LINK)
+                        .on(VEHICLE_SUBMODE_ON_INFRASTRUCTURE_LINK.INFRASTRUCTURE_LINK_ID.eq(
+                                INFRASTRUCTURE_LINK.INFRASTRUCTURE_LINK_ID))
                         .where(
                                 INFRASTRUCTURE_LINK.EXTERNAL_LINK_SOURCE.eq(
                                         infrastructureLink.infrastructureLinkSource()),
-                                INFRASTRUCTURE_LINK.EXTERNAL_LINK_ID.eq(infrastructureLink.infrastructureLinkExtId()))
+                                INFRASTRUCTURE_LINK.EXTERNAL_LINK_ID.eq(infrastructureLink.infrastructureLinkExtId()),
+                                VEHICLE_SUBMODE_ON_INFRASTRUCTURE_LINK.VEHICLE_SUBMODE.eq(vehicleSubmode.get()))
                         .fetchOneInto(UUID.class);
 
                 if (infrastructureLinkId == null) {
                     LOGGER.error(
-                            "Skipping route infrastructure link because no infrastructure link was found: externalLinkSource={}, externalLinkId={}",
+                            "Skipping route infrastructure link because no infrastructure link with a matching vehicle submode was found: externalLinkSource={}, externalLinkId={}, vehicleSubmode={}",
                             infrastructureLink.infrastructureLinkSource(),
-                            infrastructureLink.infrastructureLinkExtId());
+                            infrastructureLink.infrastructureLinkExtId(),
+                            vehicleSubmode.get());
                     continue;
                 }
 

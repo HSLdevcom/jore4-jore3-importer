@@ -58,18 +58,10 @@ echo Target date: "$DATE"
 echo Target directory: "$TARGET_DIR"
 mkdir -p "$TARGET_DIR"
 
-run_cmd ${SCRIPT_DIR}/export-custom-format-pgdump.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database jore4e2e
-run_cmd ${SCRIPT_DIR}/export-custom-format-pgdump.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database timetablesdb
-run_cmd ${SCRIPT_DIR}/export-custom-format-pgdump.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database stopdb
+run_cmd ${SCRIPT_DIR}/export-custom-format-pgdump.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database jore4main
 
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --zip --database jore4e2e
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database timetablesdb
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database stopdb
+run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --zip --database jore4main
 
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --zip --database jore4e2e -s dev
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database timetablesdb -s dev
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database stopdb -s dev
+run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --zip --database jore4main -s dev
 
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --zip --database jore4e2e -s test
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database timetablesdb -s test
-run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --database stopdb -s test
+run_cmd ${SCRIPT_DIR}/convert-pgdump-to-sql.sh --target-dir "${TARGET_DIR}" --date "${DATE}" --zip --database jore4main -s test

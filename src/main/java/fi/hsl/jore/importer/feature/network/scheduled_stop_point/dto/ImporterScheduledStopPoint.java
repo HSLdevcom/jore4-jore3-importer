@@ -40,6 +40,19 @@ public interface ImporterScheduledStopPoint {
     /** Vehicle mode derived from the representative Jore 3 stop's pystyyppi. */
     VehicleMode vehicleMode();
 
+    /**
+     * The vehicle modes derived from the network types of the Jore 3 infrastructure links which start or end at the
+     * stop, ordered by the number of such links (most common first). Never contains {@link VehicleMode#UNKNOWN}. Empty
+     * if the stop isn't connected to any infrastructure link.
+     */
+    List<VehicleMode> networkVehicleModes();
+
+    /**
+     * The external id of the representative Jore 3 stop. Used for stops which can't be matched with Digiroad (e.g.
+     * metro and train stations without an ELY number).
+     */
+    Optional<ExternalId> representativeExternalId();
+
     static ImmutableImporterScheduledStopPoint of(
             final List<ExternalId> externalIds,
             final List<Long> elynumbers,
@@ -57,5 +70,20 @@ public interface ImporterScheduledStopPoint {
                 .placeExternalId(placeExternalId)
                 .vehicleMode(vehicleMode)
                 .build();
+    }
+
+    static ImmutableImporterScheduledStopPoint of(
+            final List<ExternalId> externalIds,
+            final List<Long> elynumbers,
+            final Point location,
+            final MultilingualString name,
+            final Optional<String> shortId,
+            final Optional<String> placeExternalId,
+            final VehicleMode vehicleMode,
+            final List<VehicleMode> networkVehicleModes,
+            final Optional<ExternalId> representativeExternalId) {
+        return of(externalIds, elynumbers, location, name, shortId, placeExternalId, vehicleMode)
+                .withNetworkVehicleModes(networkVehicleModes)
+                .withRepresentativeExternalId(representativeExternalId);
     }
 }

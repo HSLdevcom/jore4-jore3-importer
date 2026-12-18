@@ -1,11 +1,12 @@
 package fi.hsl.jore.importer.feature.jore4.repository;
 
-import static fi.hsl.jore.jore4.jooq.route.Tables.INFRASTRUCTURE_LINK_ALONG_ROUTE;
+import static fi.hsl.jore.jore4.jooq.network.Tables.INFRASTRUCTURE_LINK_ALONG_ROUTE;
 import static org.assertj.db.api.Assertions.assertThat;
 
 import fi.hsl.jore.importer.IntTest;
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteGeometry;
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteInfrastructureLink;
+import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -57,7 +58,7 @@ class Jore4RouteGeometryRepositoryTest {
             void shouldNotInsertAnyRowsIntoTargetTable() {
                 repository.insert(List.of());
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .isEmpty();
             }
@@ -83,7 +84,7 @@ class Jore4RouteGeometryRepositoryTest {
                         INFRASTRUCTURE_LINK_EXT_ID,
                         INFRASTRUCTURE_LINK_SEQUENCE,
                         INFRASTRUCTURE_LINK_IS_TRAVERSAL_FORWARDS));
-                input = Jore4RouteGeometry.of(ROUTE_ID, infrastructureLinks);
+                input = Jore4RouteGeometry.of(ROUTE_ID, infrastructureLinks, VehicleMode.BUS);
             }
 
             @Test
@@ -91,7 +92,7 @@ class Jore4RouteGeometryRepositoryTest {
             void shouldInsertOneRowIntoTargetTable() {
                 repository.insert(List.of(input));
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .hasNumberOfRows(1);
             }
@@ -101,7 +102,7 @@ class Jore4RouteGeometryRepositoryTest {
             void shouldSaveNewRouteInfrastructureLinkWithCorrectRouteId() {
                 repository.insert(List.of(input));
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .row()
                         .value(INFRASTRUCTURE_LINK_ALONG_ROUTE.ROUTE_ID.getName())
@@ -113,7 +114,7 @@ class Jore4RouteGeometryRepositoryTest {
             void shouldSaveNewRouteInfrastructureLinkWithCorrectInfrastructureLinkId() {
                 repository.insert(List.of(input));
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .row()
                         .value(INFRASTRUCTURE_LINK_ALONG_ROUTE.INFRASTRUCTURE_LINK_ID.getName())
@@ -125,7 +126,7 @@ class Jore4RouteGeometryRepositoryTest {
             void shouldSaveNewRouteInfrastructureLinkWithCorrectInfrastructureLinkSequence() {
                 repository.insert(List.of(input));
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .row()
                         .value(INFRASTRUCTURE_LINK_ALONG_ROUTE.INFRASTRUCTURE_LINK_SEQUENCE.getName())
@@ -137,11 +138,25 @@ class Jore4RouteGeometryRepositoryTest {
             void shouldSaveNewRouteInfrastructureLinkWithCorrectTraversalDirection() {
                 repository.insert(List.of(input));
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .row()
                         .value(INFRASTRUCTURE_LINK_ALONG_ROUTE.IS_TRAVERSAL_FORWARDS.getName())
                         .isEqualTo(INFRASTRUCTURE_LINK_IS_TRAVERSAL_FORWARDS);
+            }
+
+            @Test
+            @DisplayName("Should skip an infrastructure link that doesn't allow the vehicle mode of the route")
+            void shouldSkipInfrastructureLinkThatDoesNotAllowVehicleModeOfRoute() {
+                final Jore4RouteGeometry tramGeometryOnBusLink =
+                        Jore4RouteGeometry.of(ROUTE_ID, input.infrastructureLinks(), VehicleMode.TRAM);
+
+                repository.insert(List.of(tramGeometryOnBusLink));
+
+                assertThat(connection
+                                .table("network.infrastructure_link_along_route")
+                                .build())
+                        .isEmpty();
             }
 
             @Test
@@ -153,12 +168,13 @@ class Jore4RouteGeometryRepositoryTest {
                                 INFRASTRUCTURE_LINK_SOURCE,
                                 "unknown-external-link-id",
                                 INFRASTRUCTURE_LINK_SEQUENCE,
-                                INFRASTRUCTURE_LINK_IS_TRAVERSAL_FORWARDS)));
+                                INFRASTRUCTURE_LINK_IS_TRAVERSAL_FORWARDS)),
+                        VehicleMode.BUS);
 
                 repository.insert(List.of(geometryWithUnknownInfrastructureLink));
 
                 assertThat(connection
-                                .table("route.infrastructure_link_along_route")
+                                .table("network.infrastructure_link_along_route")
                                 .build())
                         .isEmpty();
             }

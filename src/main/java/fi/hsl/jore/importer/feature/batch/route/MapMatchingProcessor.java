@@ -4,6 +4,7 @@ import static fi.hsl.jore.importer.util.JoreCollectionUtils.mapWithIndex;
 
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteGeometry;
 import fi.hsl.jore.importer.feature.jore4.entity.Jore4RouteInfrastructureLink;
+import fi.hsl.jore.importer.feature.jore4.entity.VehicleMode;
 import fi.hsl.jore.importer.feature.mapmatching.dto.response.ExternalLinkRefDTO;
 import fi.hsl.jore.importer.feature.mapmatching.dto.response.InfrastructureLinkDTO;
 import fi.hsl.jore.importer.feature.mapmatching.dto.response.MapMatchingSuccessResponseDTO;
@@ -54,11 +55,14 @@ public class MapMatchingProcessor implements ItemProcessor<ImporterRouteGeometry
         final MapMatchingSuccessResponseDTO mapMatchingResponse =
                 mapMatchingService.sendMapMatchingRequest(routeGeometryInput, routePointsInput);
 
-        return createRouteGeometry(routeGeometryInput.routeJore4Id(), mapMatchingResponse);
+        return createRouteGeometry(
+                routeGeometryInput.routeJore4Id(), routeGeometryInput.vehicleMode(), mapMatchingResponse);
     }
 
     private Jore4RouteGeometry createRouteGeometry(
-            final UUID routeId, final MapMatchingSuccessResponseDTO mapMatchingResponse) {
+            final UUID routeId,
+            final VehicleMode vehicleMode,
+            final MapMatchingSuccessResponseDTO mapMatchingResponse) {
         final List<InfrastructureLinkDTO> matchedInfraLinks =
                 mapMatchingResponse.getRoutes().get(0).getPaths();
 
@@ -73,6 +77,6 @@ public class MapMatchingProcessor implements ItemProcessor<ImporterRouteGeometry
                         })
                 .toList();
 
-        return Jore4RouteGeometry.of(routeId, jore4InfraLinks);
+        return Jore4RouteGeometry.of(routeId, jore4InfraLinks, vehicleMode);
     }
 }

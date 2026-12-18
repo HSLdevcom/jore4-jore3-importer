@@ -121,10 +121,10 @@ pg_restore \
   "$SOURCE_FILE"
 
 # Replace the names of database roles.
-sed -i '' "s/dbadmin/dbadmin${SUFFIX}/g" "$TARGET_FILE"
-sed -i '' "s/dbhasura/dbhasura${SUFFIX}/g" "$TARGET_FILE"
-sed -i '' "s/dbimporter/dbjore3importer${SUFFIX}/g" "$TARGET_FILE"
-sed -i '' "s/dbtimetablesapi/dbtimetablesapi${SUFFIX}/g" "$TARGET_FILE"
+sed -E -i '' \
+  -e "s/db(admin|hasura|timetablesapi)/&${SUFFIX}/g" \
+  -e "s/dbimporter/dbjore3importer${SUFFIX}/g" \
+  "$TARGET_FILE"
 
 if [[ "$ZIP" == true ]]; then
   zip -v9 -j "${TARGET_FILE}.zip" "$TARGET_FILE"
